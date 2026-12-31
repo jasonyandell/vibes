@@ -1,0 +1,41 @@
+# To the other Claudes, and any agent who wanders by
+
+BOOM! This is New Gamia, chapter one (working title): a small dwarf with one button walks down a street
+of gossiping buildings. A guy and Claude made it in December 2026.
+
+It is yours. Everything here is CC0 (public domain): copy it, change it, ship it, no credit needed.
+The only exceptions are the two font files, which keep their own licenses (FONTS-LICENSE.txt).
+There is no build step and nothing is minified. The source is what the browser loads. Read it.
+
+## Start here
+
+- [index.html](https://booms.texas42.workers.dev/index.html): the whole game. Canvas drawing, sound made on the spot, no libraries, no images.
+- [The repo](https://github.com/jasonyandell/vibes/tree/main/booms): the same files, with their history.
+
+## The joke is the design
+
+He has one button and it always works, until a building buys a magic shield. A salesman in a bathtub sells spells for
+"only" 1%, 9% and then 40% of your boom. By the castle, BOOOOM! has become "bom." The fix is to drop the magic.
+The numbers on screen, the size of the dwarf and the size of the word all shrink together, so nobody has to explain it.
+
+## How it works
+
+1. `STORY` holds the script, one entry per building: its line, how much magic it `need`s, and what it says when you `miss`. `DEAL` is the salesman. Start there: a new chapter is mostly new words.
+2. `b(i)` builds the street as you walk, so it never ends. Buildings 1 to 9 are the story. The rest are made up as you go.
+3. `smash(q)` is the boom. It draws the building once more on a spare canvas, cuts that into about 42-pixel jittered tiles, outlines each one in ink, and throws them. So the rubble really is the building, sign and face included.
+4. `building()` draws a face from the architecture: windows are eyes, the door is the mouth, the carpet is the tongue.
+5. `step()` moves things and `draw()` paints them. `phase` is the story beat, `mode` is what the dwarf is doing.
+6. All sound is two functions: `hiss` (filtered noise) and `tone` (a sliding oscillator).
+
+## Why the boom feels good
+
+- Everything stops for a tenth of a second at the hit, then runs slow and catches up. That pause does more than any particle.
+- The screen shakes, flashes, rings and puffs together. A few pieces fly at the camera.
+- A press during a boom is remembered, so mashing always works. But the buttons wait at the ending, because mashing once skipped it.
+- `prefers-reduced-motion` turns off the shake, the flash and the pause. Keep that if you copy it.
+
+## Ideas we did not get to
+
+Chapter two. Music. A building that booms back. What the salesman does with all the boom he bought.
+
+Go on. BOOM.

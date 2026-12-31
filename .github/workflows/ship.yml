@@ -1,0 +1,63 @@
+# Every change is checked. A change on main is also shipped.
+# The job that holds the Cloudflare key runs only wrangler, git and curl, and never a vibe's code.
+name: ship
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: {}
+concurrency:
+  group: ship-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run check
+  ship:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Only main may use this environment, and the key lives nowhere else.
+    environment: production
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - name: Ship every vibe
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for config in */wrangler.toml; do npx --no-install wrangler deploy -c "$config"; done
+      - name: Take down the vibes this push removed
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git cat-file -e "$BEFORE^{commit}" 2>/dev/null || { echo "First push, nothing to compare."; exit 0; }
+          git diff --no-renames --diff-filter=D --name-only "$BEFORE" HEAD -- '*/wrangler.toml' | while read -r gone; do
+            npx --no-install wrangler delete --name "$(dirname "$gone")" --force </dev/null
+          done
+      - name: See that what is live is what is here
+        run: |
+          for config in */wrangler.toml; do
+            name=$(dirname "$config")
+            for try in 1 2 3 4 5 6; do
+              curl -sf "https://$name.texas42.workers.dev/" | cmp -s - "$name/public/index.html" && { echo "$name is live"; continue 2; }
+              sleep 5
+            done
+            echo "$name is not showing this version"; exit 1
+          done
