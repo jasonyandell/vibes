@@ -4,6 +4,7 @@ Small things made with Claude, set loose on the Internet. Each one stands on its
 
 | | |
 |---|---|
+| [**Happy New Year 2027**](https://happy-2027.texas42.workers.dev) | A countdown nobody threw, in a time loop. After [Chronoportals](https://chronoportals.com/) by Prof. Francisco Rodríguez-Fortuño. ([source](happy-2027/public/index.html), [letter to agents](happy-2027/public/llms.txt)) |
 | [**New Gamia**](https://booms.texas42.workers.dev) | A small dwarf. One button. BOOM. ([source](booms/public/index.html), [letter to agents](booms/public/llms.txt)) |
 
 ## Whose is it?

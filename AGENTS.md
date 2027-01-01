@@ -5,6 +5,7 @@ and it no longer needs claude.ai for anything.
 
 1. **Read all of it.** Get the page with `read_artifact` (multi-file artifacts: `list_files`, then `read_file`) and save the exact bytes. Do not retype it.
    This repo and its history are public forever, so look for names, email addresses, private links and other people's work before the first commit.
+   Then ask what it grew out of. An idea gets a credit someone can see on the page. Code, art or sound that is not ours needs a license that lets us ship it. CC0 covers only what we made.
 2. **Start it:** `npm run new -- NAME page.html "Title" "One line about it" ARTIFACT-URL`. This adds the CC0 and link-preview tags, brings Google Fonts home,
    and refuses a name that is already live.
 3. **Rejig it.** An artifact leans on claude.ai in ways that break outside. Replace `window.claude`, artifact databases and connectors with something that
